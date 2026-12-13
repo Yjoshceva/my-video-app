@@ -1,1 +1,1 @@
-function adaptVideoRatio(vid) { if (vid.videoWidth && vid.videoHeight) vid.style.objectFit = (vid.videoWidth / vid.videoHeight) < 0.85 ? "cover" : "contain"; }
+function adaptVideoRatio(v){if(v.videoWidth&&v.videoHeight)v.style.objectFit=(v.videoWidth/v.videoHeight)<0.85?"cover":"contain";}

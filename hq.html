@@ -1,0 +1,38 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Triangle Rockers • Owner HQ</title><link rel="stylesheet" href="css/hq.css"></head><body>
+<div id="pin-gate" style="position:fixed;inset:0;background:#09090b;z-index:99;display:flex;align-items:center;justify-content:center;padding:20px;">
+  <div class="card" style="max-width:380px;width:100%;text-align:center;"><h2>🔒 Executive Headquarters</h2>
+  <input id="hq-pin-inp" type="password" placeholder="Enter PIN (Default: 1234)" onkeypress="if(event.key==='Enter')unlockHQ()">
+  <button class="big-btn" onclick="unlockHQ()">Unlock Headquarters</button></div></div>
+<header class="hq-top"><div class="hq-brand">TRIANGLE ROCKERS<span>OWNER HQ</span></div><a href="index.html" class="hq-back">← Back to App</a></header>
+<nav class="hq-nav">
+  <button class="hq-tab active" onclick="openHQTab('stats',this)">📊 Live Stats</button>
+  <button class="hq-tab" onclick="openHQTab('creators',this)">👩 Creators</button>
+  <button class="hq-tab" onclick="openHQTab('videos',this)">🎬 Upload Videos</button>
+  <button class="hq-tab" onclick="openHQTab('ads',this)">💰 Adsterra Ads</button>
+  <button class="hq-tab" onclick="openHQTab('system',this)">🔔 Drive & Alerts</button>
+</nav><main class="hq-wrap">
+<section id="sec-stats" class="hq-sec active"><div id="hq-stat-cards" class="stat-grid"></div>
+  <div class="card"><div style="display:flex;justify-content:space-between;align-items:center;"><h2>Live Visitor Radar</h2><button class="green-btn" onclick="hqTestAlert()">Test Owner Alert</button></div>
+  <div id="hq-logs" style="max-height:360px;overflow-y:auto;display:flex;flex-direction:column;gap:8px;font-size:13px;"></div></div></section>
+<section id="sec-creators" class="hq-sec"><div class="card"><h2>Add New Creator Profile</h2>
+  <input id="c-handle" placeholder="Handle (e.g. @mia.brooks)"><input id="c-photo" placeholder="Photo URL (https://...jpg)">
+  <input id="c-bio" placeholder="Bio & City (e.g. 22 • Miami, FL)"><textarea id="c-brain" rows="2" placeholder="Her Personality"></textarea>
+  <button class="big-btn" onclick="hqAddCreator()">+ Save & Sync Creator Globally</button></div>
+  <div class="card"><h2>Bulk Generate Creators (Up to 5,000)</h2><div style="display:flex;gap:10px;"><input id="hq-bulk-num" type="number" value="100"><button class="big-btn" style="width:auto;" onclick="hqBulkCreate()">Generate</button></div></div>
+  <div class="card"><h2>Creators (<span id="hq-c-count">0</span>)</h2><div id="hq-c-list" style="display:flex;flex-direction:column;gap:8px;max-height:320px;overflow-y:auto;"></div></div></section>
+<section id="sec-videos" class="hq-sec"><div class="card"><h2>Upload From Phone Gallery / PC (No Link Needed!)</h2>
+  <select id="hq-v-creator"></select><input id="hq-v-cap" placeholder="Video Caption & Hashtags">
+  <input id="hq-v-file" type="file" accept="video/mp4,video/*" style="padding:10px;">
+  <button class="big-btn" id="up-btn" onclick="hqUploadGalleryVideo()">⬆ Upload Video to Drive & Publish</button></div>
+  <div class="card"><h2>Or Paste Direct .mp4 Video Links</h2><textarea id="hq-v-urls" rows="3" placeholder="1 direct .mp4 URL per line"></textarea><button class="big-btn" onclick="hqPublishUrls()">Publish Links</button></div>
+  <div class="card"><h2>Video Library (<span id="hq-v-count">0</span>)</h2><div id="hq-v-list" style="display:flex;flex-direction:column;gap:8px;max-height:340px;overflow-y:auto;"></div></div></section>
+<section id="sec-ads" class="hq-sec"><div class="card"><h2>Adsterra Monetization</h2>
+  <textarea id="hq-ad-top" rows="3" placeholder="Adsterra Top Banner / Social Bar / Popunder Code"></textarea>
+  <textarea id="hq-ad-nat" rows="4" placeholder="Native Ad 1 === Native Ad 2 (Rotates every 3 swipes)"></textarea>
+  <button class="big-btn" onclick="hqSaveAds()">Save & Activate All Ads Globally</button></div></section>
+<section id="sec-system" class="hq-sec"><div class="card"><h2>Google Drive & Owner Alerts</h2>
+  <button class="green-btn" onclick="hqInitDriveFolders()">1. Create All .txt Files in My Google Drive Now</button>
+  <button class="green-btn" onclick="hqTestAlert()">2. Test Owner Phone & Gmail Alert</button>
+  <div style="display:flex;gap:10px;"><input id="new-pin-inp" placeholder="New Owner PIN"><button class="hq-back" onclick="hqChangePin()">Update PIN</button></div></div></section>
+</main><script src="js/core/state.js"></script><script src="js/core/tracker.js"></script><script src="js/admin/bulk.js"></script><script src="js/admin/hq.js"></script></body></html>

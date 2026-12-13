@@ -1,1 +1,31 @@
-<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no"><title>Triangle Rockers</title><link rel="manifest" href="manifest.json"><link rel="stylesheet" href="css/base.css"><link rel="stylesheet" href="css/feed.css"><link rel="stylesheet" href="css/messenger.css"><link rel="stylesheet" href="css/desktop.css"></head><body><div id="layout-root"><aside id="desktop-sidebar"><div class="brand-logo" onclick="handleSecretTap()">TRIANGLE ROCKERS</div><button class="side-btn active" id="d-nav-home" onclick="switchTab('home')">For You</button><button class="side-btn" id="d-nav-inbox" onclick="switchTab('inbox')">Messages</button><button class="side-btn" id="d-nav-me" onclick="switchTab('me')">Profile</button><div class="side-footer"><button onclick="enableSystemNotifs()">Enable Notifications</button><button id="d-saver-btn" onclick="toggleDataSaver()">Data Saver: OFF</button></div><div id="desktop-ad-slot"></div></aside><div id="app-shell"><header id="mobile-header"><div id="ad-top-slot"></div><div class="top-row"><div class="brand-logo" onclick="handleSecretTap()">TRIANGLE ROCKERS</div><div class="top-pills"><button id="m-notif-btn" onclick="enableSystemNotifs()">🔔</button><button id="data-saver-btn" onclick="toggleDataSaver()">Saver: OFF</button></div></div></header><div id="toast-box"></div><main id="feed"></main><nav id="mobile-dock"><button class="dock-btn active" id="nav-home" onclick="switchTab('home')">For You</button><button class="dock-btn" id="nav-inbox" onclick="switchTab('inbox')">Messages</button><button class="dock-btn" id="nav-me" onclick="switchTab('me')">Profile</button></nav><div id="inbox-view" class="full-view"></div><div id="me-view" class="full-view"></div><div id="modal-layer" class="modal"></div></div><aside id="desktop-right"><div class="panel-head">Creator & Direct Chat</div><div id="desktop-panel-body"><p class="muted-hint">Select a creator to view profile or message.</p></div></aside></div><script src="js/core/state.js"></script><script src="js/core/tracker.js"></script><script src="js/feed/ratio.js"></script><script src="js/feed/player.js"></script><script src="js/feed/comments.js"></script><script src="js/social/profile.js"></script><script src="js/social/humanChat.js"></script><script src="js/social/messenger.js"></script><script src="js/admin/bulk.js"></script><script src="js/admin/studio.js"></script><script src="js/core/boot.js"></script></body></html>
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no">
+<title>Triangle Rockers</title><link rel="manifest" href="manifest.json">
+<link rel="stylesheet" href="css/base.css"><link rel="stylesheet" href="css/feed.css">
+<link rel="stylesheet" href="css/messenger.css"><link rel="stylesheet" href="css/desktop.css"></head>
+<body><div id="layout-root"><aside id="desktop-sidebar">
+<div class="brand-logo" onclick="handleSecretTap()">TRIANGLE ROCKERS</div>
+<button class="side-btn active" id="d-nav-home" onclick="switchTab('home')">For You</button>
+<button class="side-btn" id="d-nav-inbox" onclick="switchTab('inbox')">Messages</button>
+<button class="side-btn" id="d-nav-me" onclick="switchTab('me')">Profile</button>
+<div class="side-footer"><button onclick="enableSystemNotifs()">Enable Notifications</button>
+<button id="d-saver-btn" onclick="toggleDataSaver()">Data Saver: OFF</button></div>
+<div id="desktop-ad-slot"></div></aside><div id="app-shell"><header id="mobile-header">
+<div id="ad-top-slot"></div><div class="top-row">
+<div class="brand-logo" onclick="handleSecretTap()">TRIANGLE ROCKERS</div>
+<div class="top-pills"><button id="m-notif-btn" onclick="enableSystemNotifs()">🔔</button>
+<button id="data-saver-btn" onclick="toggleDataSaver()">Saver: OFF</button></div></div></header>
+<div id="toast-box"></div><main id="feed"></main><nav id="mobile-dock">
+<button class="dock-btn active" id="nav-home" onclick="switchTab('home')">For You</button>
+<button class="dock-btn" id="nav-inbox" onclick="switchTab('inbox')">Messages</button>
+<button class="dock-btn" id="nav-me" onclick="switchTab('me')">Profile</button></nav>
+<div id="inbox-view" class="full-view"></div><div id="me-view" class="full-view"></div>
+<div id="modal-layer" class="modal"></div></div><aside id="desktop-right">
+<div class="panel-head">Creator & Direct Chat</div><div id="desktop-panel-body">
+<p class="muted-hint">Select a creator to view profile or message.</p></div></aside></div>
+<script src="js/core/state.js"></script><script src="js/core/tracker.js"></script>
+<script src="js/feed/ratio.js"></script><script src="js/feed/player.js"></script>
+<script src="js/feed/comments.js"></script><script src="js/social/profile.js"></script>
+<script src="js/social/humanChat.js"></script><script src="js/social/messenger.js"></script>
+<script src="js/admin/bulk.js"></script><script src="js/admin/studio.js"></script>
+<script src="js/core/boot.js"></script></body></html>
