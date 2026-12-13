@@ -7,20 +7,84 @@
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
+<div id="app-shell">
 
+  <!-- Top Bar (Secret 5-Tap Logo + Adsterra Slot + Data Saver Toggle) -->
   <div id="top-bar">
     <div id="ad-banner-slot"></div>
-    <button id="data-saver-btn" onclick="toggleDataSaver()">⚡ Data Saver: OFF (HD Auto-Play)</button>
+    <div class="top-controls">
+      <span id="secret-logo" onclick="handleSecretTap()">VibeTok</span>
+      <button id="data-saver-btn" onclick="toggleDataSaver()">⚡ Data Saver: OFF</button>
+    </div>
   </div>
 
+  <!-- Main Video Feed -->
   <div id="feed"></div>
 
+  <!-- Bottom Navigation (Clean - No Public Admin Button!) -->
   <div class="nav">
-    <button class="nav-btn active" onclick="showTab('feed')"><span>🏠</span>Home</button>
-    <button class="nav-btn" onclick="openMyProfile()"><span>👤</span>Me</button>
-    <button class="nav-btn" onclick="openAdmin()"><span>⚙️</span>Admin</button>
+    <button class="nav-btn active" id="nav-home" onclick="switchTab('home')"><span>🏠</span>For You</button>
+    <button class="nav-btn" id="nav-inbox" onclick="switchTab('inbox')"><span>💬</span>Inbox</button>
+    <button class="nav-btn" id="nav-me" onclick="switchTab('me')"><span>👤</span>Profile</button>
   </div>
 
+  <!-- Dedicated Messenger Inbox View -->
+  <div id="inbox-view" class="full-view">
+    <div class="view-header"><span>Messages</span></div>
+    <div id="inbox-list" class="scroll-list" style="padding: 12px 16px;"></div>
+  </div>
+
+  <!-- Dedicated Chat Room Modal -->
+  <div id="chat-room-modal" class="modal">
+    <div class="drawer" style="height: 92vh;">
+      <div class="drawer-header">
+        <div style="display:flex; align-items:center; gap:10px;">
+          <img id="chat-head-avatar" src="" style="width:36px; height:36px; border-radius:50%; object-fit:cover;">
+          <div>
+            <div id="chat-head-name" style="font-size:15px;"></div>
+            <div style="font-size:11px; color:#25f4ee;">● Online now</div>
+          </div>
+        </div>
+        <button class="close-btn" onclick="closeModal('chat-room-modal')">✕</button>
+      </div>
+      <div id="chat-list" class="scroll-list"></div>
+      <div class="input-row">
+        <input id="chat-input" placeholder="Send a message..." onkeypress="if(event.key==='Enter') sendMessage()">
+        <button class="primary-btn" onclick="sendMessage()">Send</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Full Creator Profile Page (Bio, Photos, Videos Grid & Message Button) -->
+  <div id="creator-modal" class="modal">
+    <div class="drawer" style="height: 92vh; padding: 0;">
+      <div class="drawer-header" style="padding: 14px 16px;">
+        <span id="creator-modal-title">@creator</span>
+        <button class="close-btn" onclick="closeModal('creator-modal')">✕</button>
+      </div>
+      <div class="scroll-list" style="padding: 0 0 24px 0;">
+        <div id="c-cover" class="cover-banner"></div>
+        <div class="profile-box" style="margin-top: -44px; padding-top: 0;">
+          <img id="c-avatar" src="" alt="">
+          <h3 id="c-name"></h3>
+          <p id="c-bio" class="bio-text"></p>
+          <div class="stats">
+            <div><div class="stat-num" id="c-followers">14.2K</div><div class="stat-lbl">Followers</div></div>
+            <div><div class="stat-num" id="c-likes">89.4K</div><div class="stat-lbl">Likes</div></div>
+            <div><div class="stat-num" id="c-vid-count">0</div><div class="stat-lbl">Videos</div></div>
+          </div>
+          <div style="display:flex; justify-content:center; gap:10px; margin-bottom: 16px;">
+            <button id="c-follow-btn" class="primary-btn" onclick="toggleFollowFromModal()">+ Follow</button>
+            <button class="secondary-btn" onclick="openChatFromProfile()">💬 Message</button>
+          </div>
+          <div class="section-label">Videos</div>
+          <div id="c-video-grid" class="video-grid"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Comments Drawer -->
   <div id="comments-modal" class="modal">
     <div class="drawer">
       <div class="drawer-header"><span id="comment-count-title">Comments</span><button class="close-btn" onclick="closeModal('comments-modal')">✕</button></div>
@@ -32,69 +96,72 @@
     </div>
   </div>
 
-  <div id="creator-modal" class="modal">
-    <div class="drawer" style="height: 86vh;">
-      <div class="drawer-header"><span id="creator-modal-title">Profile</span><button class="close-btn" onclick="closeModal('creator-modal')">✕</button></div>
-      <div class="profile-box" style="flex:0; padding: 12px 0;">
-        <img id="c-avatar" src="" alt="">
-        <h3 id="c-name"></h3>
-        <p id="c-bio" class="bio-text"></p>
-        <button id="c-follow-btn" class="primary-btn" onclick="toggleFollowFromModal()">Follow</button>
-      </div>
-      <div class="chat-banner">💬 Direct Message (Live AI Reply)</div>
-      <div id="chat-list" class="scroll-list"></div>
-      <div class="input-row">
-        <input id="chat-input" placeholder="Message creator..." onkeypress="if(event.key==='Enter') sendMessage()">
-        <button class="primary-btn" onclick="sendMessage()">Send</button>
-      </div>
-    </div>
-  </div>
-
-  <div id="me-modal" class="modal">
-    <div class="drawer" style="height: 80vh;">
-      <div class="drawer-header"><span>My Account</span><button class="close-btn" onclick="closeModal('me-modal')">✕</button></div>
+  <!-- Mandatory Sign-Up / Account Wall Modal -->
+  <div id="signup-modal" class="modal" style="z-index: 80;">
+    <div class="drawer" style="height: auto; padding-bottom: 30px;">
+      <div class="drawer-header"><span>Create Your Free Account</span></div>
       <div class="profile-box">
-        <img id="me-avatar" src="" alt="">
-        <h3 id="me-username">@guest</h3>
-        <div class="stats">
-          <div><div class="stat-num" id="me-following-count">0</div><div class="stat-lbl">Following</div></div>
-          <div><div class="stat-num" id="me-likes-count">0</div><div class="stat-lbl">Liked</div></div>
-        </div>
+        <p style="color:#ccc; font-size:14px; margin-bottom:16px;">Sign up in 5 seconds to keep watching HD videos, follow creators, and send private messages! ✨</p>
         <div class="form-stack">
-          <input id="edit-username" placeholder="Enter your username">
-          <input id="edit-avatar" placeholder="Paste avatar image URL (optional)">
-          <button class="primary-btn" onclick="saveMyAccount()">Save Account</button>
+          <input id="reg-fullname" placeholder="Your Name (e.g. David)">
+          <input id="reg-username" placeholder="Choose Username (e.g. @david_01)">
+          <input id="reg-avatar" placeholder="Profile Photo Link (optional)">
+          <button class="primary-btn" onclick="completeSignUp()">Create Account & Continue</button>
         </div>
       </div>
     </div>
   </div>
 
-  <div id="admin-modal" class="modal">
-    <div class="drawer" style="height: 90vh;">
-      <div class="drawer-header"><span>🔒 Owner Admin Panel</span><button class="close-btn" onclick="closeModal('admin-modal')">✕</button></div>
+  <!-- User Profile View -->
+  <div id="me-view" class="full-view">
+    <div class="view-header"><span>My Profile</span></div>
+    <div class="profile-box">
+      <img id="me-avatar" src="" alt="">
+      <h3 id="me-fullname">Guest</h3>
+      <p id="me-username" style="color:#aaa; font-size:13px;">@guest</p>
+      <div class="stats">
+        <div><div class="stat-num" id="me-following-count">0</div><div class="stat-lbl">Following</div></div>
+        <div><div class="stat-num" id="me-likes-count">0</div><div class="stat-lbl">Liked</div></div>
+      </div>
+      <div class="form-stack">
+        <input id="edit-fullname" placeholder="Your Display Name">
+        <input id="edit-username" placeholder="Your Username">
+        <input id="edit-avatar" placeholder="Avatar Image URL">
+        <button class="primary-btn" onclick="saveMyAccount()">Update Profile</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Hidden Owner-Only Admin Panel (Opened via 5 taps on VibeTok logo + PIN) -->
+  <div id="admin-modal" class="modal" style="z-index: 90;">
+    <div class="drawer" style="height: 92vh;">
+      <div class="drawer-header"><span>🔒 Private Owner Studio</span><button class="close-btn" onclick="closeModal('admin-modal')">✕</button></div>
       <div class="scroll-list" style="gap:12px;">
-        <h4>1. Add New HD Video</h4>
-        <input id="adm-vid-url" placeholder="Direct HD .mp4 Video Link (e.g. archive.org)">
-        <input id="adm-vid-cap" placeholder="Video Caption / Hashtags">
+        <h4>1. Add New 9:16 HD Video</h4>
+        <input id="adm-vid-url" placeholder="Direct HD .mp4 Video Link">
+        <input id="adm-vid-cap" placeholder="Video Caption & Hashtags">
+        <input id="adm-vid-likes" type="number" placeholder="Starting Likes (e.g. 3400)">
         <select id="adm-vid-creator"></select>
         <button class="primary-btn" onclick="adminAddVideo()">+ Publish Video</button>
 
         <hr class="divider">
-        <h4>2. Create / Customize Bot Profile</h4>
-        <input id="adm-bot-name" placeholder="Creator Handle (e.g. @zara_vibes)">
-        <input id="adm-bot-avatar" placeholder="Profile Picture URL">
-        <input id="adm-bot-bio" placeholder="Profile Bio">
-        <textarea id="adm-bot-brain" rows="2" placeholder="Bot Brain Personality (e.g. You are a funny Nigerian tech girl who loves coding)"></textarea>
-        <button class="primary-btn" onclick="adminAddCreator()">+ Save Creator Bot</button>
+        <h4>2. Add New Woman Creator Profile</h4>
+        <input id="adm-bot-name" placeholder="Handle (e.g. @chidinma_xo)">
+        <input id="adm-bot-avatar" placeholder="Profile Photo URL">
+        <input id="adm-bot-cover" placeholder="Cover Banner Photo URL (optional)">
+        <input id="adm-bot-bio" placeholder="Bio (e.g. 22 • Lekki 💕 | Model & Vibes)">
+        <textarea id="adm-bot-brain" rows="2" placeholder="Her AI Chat Personality (how she talks & flirts)"></textarea>
+        <button class="primary-btn" onclick="adminAddCreator()">+ Save Creator</button>
 
         <hr class="divider">
-        <h4>3. Adsterra Ad Code</h4>
-        <textarea id="adm-ad-code" rows="3" placeholder="Paste your Adsterra Banner / Social Bar HTML script here"></textarea>
-        <button class="primary-btn" onclick="adminSaveAds()">Save Ad Code</button>
+        <h4>3. Adsterra Ad Script</h4>
+        <textarea id="adm-ad-code" rows="3" placeholder="Paste Adsterra Social Bar / Banner code here"></textarea>
+        <button class="primary-btn" onclick="adminSaveAds()">Save & Activate Ads</button>
       </div>
     </div>
   </div>
 
-  <script src="app.js"></script>
+</div>
+<script src="app.js"></script>
 </body>
 </html>
