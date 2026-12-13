@@ -17,13 +17,13 @@ function openSignUpModal() {
   const layer = document.getElementById("modal-layer");
   layer.innerHTML = `
     <div class="drawer" style="padding-bottom:28px;">
-      <div class="drawer-head"><span>✦ Unlock Full AURA Access</span></div>
+      <div class="drawer-head"><span>Create Free Member Account</span></div>
       <div style="padding:16px 0; display:flex; flex-direction:column; gap:12px;">
-        <p style="font-size:13px; color:#cbd5e1;">Create your free profile in 5 seconds to keep watching HD videos, follow creators, and send private messages.</p>
-        <input id="reg-fullname" placeholder="Your Name (e.g. Daniel)">
+        <p style="font-size:13px; color:#a1a1aa;">Register in 5 seconds to continue watching HD videos, view creator profiles, and unlock direct messaging.</p>
+        <input id="reg-fullname" placeholder="Full Name (e.g. Daniel)">
         <input id="reg-username" placeholder="Username (e.g. @daniel_01)">
         <input id="reg-avatar" placeholder="Profile Photo Link (optional)">
-        <button class="gold-btn" onclick="completeSignUp()">Create Free Account</button>
+        <button class="primary-btn" onclick="completeSignUp()">Continue & Enable Alerts</button>
       </div>
     </div>
   `;
@@ -41,14 +41,17 @@ function completeSignUp() {
   if (av) user.avatar = av;
   saveAll();
   closeModal();
-  trackEvent("SIGNUP", `New member registered: ${user.fullname} (${user.username})`, "users.txt");
-  pushUserNotif(`🎉 Welcome ${user.fullname}! Full access unlocked.`);
+  enableSystemNotifs();
+  trackEvent("SIGNUP", `New member: ${user.fullname} (${user.username})`, "users.txt");
+  firePhonePush("AURA", `Welcome ${user.fullname}! Your account is active.`);
 }
 
 function updateDataSaverUI() {
-  const btn = document.getElementById("data-saver-btn");
-  btn.innerText = dataSaver ? "⚡ Saver: ON" : "⚡ Saver: OFF";
-  btn.classList.toggle("off", !dataSaver);
+  const txt = dataSaver ? "Data Saver: ON" : "Data Saver: OFF";
+  const mBtn = document.getElementById("data-saver-btn");
+  const dBtn = document.getElementById("d-saver-btn");
+  if (mBtn) mBtn.innerText = dataSaver ? "Saver: ON" : "Saver: OFF";
+  if (dBtn) dBtn.innerText = txt;
 }
 
 function toggleDataSaver() {
@@ -65,6 +68,7 @@ function togglePlayVideo(vidEl) {
 }
 
 function injectScriptHTML(container, htmlCode) {
+  if (!container || !htmlCode) return;
   container.innerHTML = htmlCode;
   container.querySelectorAll("script").forEach(oldS => {
     const newS = document.createElement("script");
@@ -75,7 +79,10 @@ function injectScriptHTML(container, htmlCode) {
 }
 
 function renderAds() {
-  if (ownerConfig.adTop) injectScriptHTML(document.getElementById("ad-top-slot"), ownerConfig.adTop);
+  if (ownerConfig.adTop) {
+    injectScriptHTML(document.getElementById("ad-top-slot"), ownerConfig.adTop);
+    injectScriptHTML(document.getElementById("desktop-ad-box"), ownerConfig.adTop);
+  }
 }
 
 function renderFeed() {
@@ -93,29 +100,28 @@ function renderFeed() {
     card.innerHTML = `
       <video src="${v.url}" loop playsinline preload="${preloadMode}" onloadedmetadata="adaptVideoRatio(this)" onclick="togglePlayVideo(this)"></video>
       <div class="play-overlay">▶</div>
-      <div class="glass-card">
+      <div class="overlay-bottom">
         <div class="creator-meta">
           <div class="creator-row" onclick="openCreator('${c.id}')">
             <img class="avatar" src="${c.avatar}" alt="">
-            <span class="creator-name">${c.name}</span>
-            <button class="follow-chip ${isFollowing ? 'following' : ''}" onclick="event.stopPropagation(); quickFollow('${c.id}')">${isFollowing ? 'Following' : '+ Follow'}</button>
+            <span class="creator-name">${c.name}<span class="verified">✔</span></span>
+            <button class="follow-chip ${isFollowing ? 'following' : ''}" onclick="event.stopPropagation(); quickFollow('${c.id}')">${isFollowing ? 'Following' : 'Follow'}</button>
           </div>
           <div class="caption">${v.caption}</div>
         </div>
-        <div class="pill-actions">
-          <button class="act-btn ${isLiked ? 'liked' : ''}" onclick="toggleLike('${v.id}')">♥ ${v.likes}</button>
-          <button class="act-btn" onclick="openComments('${v.id}')">💬 ${v.comments.length}</button>
-          <button class="act-btn" onclick="shareVideo()">↗</button>
+        <div class="side-actions">
+          <button class="act-btn ${isLiked ? 'liked' : ''}" onclick="toggleLike('${v.id}')">♥<small>${v.likes}</small></button>
+          <button class="act-btn" onclick="openComments('${v.id}')">💬<small>${v.comments.length}</small></button>
+          <button class="act-btn" onclick="shareVideo()">↗<small>Share</small></button>
         </div>
       </div>
     `;
     feed.appendChild(card);
 
-    // High-Conversion Native Ad Card every 3 videos (if Adsterra Native code is saved)
     if ((idx + 1) % 3 === 0 && ownerConfig.adNative) {
       const adCard = document.createElement("div");
       adCard.className = "native-ad-card";
-      adCard.innerHTML = `<span class="ad-tag">SPONSORED</span><div class="native-slot" style="width:100%;"></div><p style="font-size:12px; color:#94a3b8; margin-top:16px;">Swipe up for next video ↑</p>`;
+      adCard.innerHTML = `<span class="ad-tag">SPONSORED</span><div class="native-slot" style="width:100%;"></div><p style="font-size:11px; color:#71717a; margin-top:16px;">Swipe up to continue ↑</p>`;
       feed.appendChild(adCard);
       injectScriptHTML(adCard.querySelector(".native-slot"), ownerConfig.adNative);
     }
@@ -150,7 +156,6 @@ function toggleLike(vidId) {
     user.liked.push(vidId);
     v.likes++;
     trackEvent("LIKE", `Liked video ${vidId}`, "stats.txt");
-    pushUserNotif("♥ Added to your liked videos");
   }
   saveAll();
   renderFeed();
@@ -163,10 +168,10 @@ function openComments(vidId) {
   layer.innerHTML = `
     <div class="drawer" style="height:72vh;">
       <div class="drawer-head"><span>Comments (${v.comments.length})</span><button class="close-btn" onclick="closeModal()">✕</button></div>
-      <div class="scroll-list">${v.comments.map(cm => `<div><strong style="color:#fbbf24;">${cm.user}:</strong> ${cm.text}</div>`).join("")}</div>
+      <div class="scroll-list">${v.comments.map(cm => `<div><strong style="color:#e4e4e7;">${cm.user}</strong> <span style="color:#a1a1aa;">${cm.text}</span></div>`).join("")}</div>
       <div class="input-row">
-        <input id="comment-input" placeholder="Write a comment..." onkeypress="if(event.key==='Enter') postComment()">
-        <button class="gold-btn" onclick="postComment()">Post</button>
+        <input id="comment-input" placeholder="Add a comment..." onkeypress="if(event.key==='Enter') postComment()">
+        <button class="primary-btn" onclick="postComment()">Post</button>
       </div>
     </div>
   `;
@@ -182,7 +187,6 @@ function postComment() {
   v.comments.push({ user: user.username, text });
   saveAll();
   trackEvent("COMMENT", `Video ${activeVideoId} | ${user.username}: ${text}`, "comments.txt");
-  pushUserNotif("💬 Comment posted!");
   openComments(activeVideoId);
   renderFeed();
 }
@@ -190,5 +194,5 @@ function postComment() {
 function shareVideo() {
   const link = window.location.href;
   if (navigator.share) navigator.share({ title: "Watch on AURA", url: link });
-  else { navigator.clipboard.writeText(link); pushUserNotif("🔗 Link copied to share!"); }
+  else { navigator.clipboard.writeText(link); pushUserNotif("Link copied to clipboard."); }
 }
