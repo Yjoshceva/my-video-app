@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>VibeTok HD</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <div id="top-bar">
+    <div id="ad-banner-slot"></div>
+    <button id="data-saver-btn" onclick="toggleDataSaver()">⚡ Data Saver: OFF (HD Auto-Play)</button>
+  </div>
+
+  <div id="feed"></div>
+
+  <div class="nav">
+    <button class="nav-btn active" onclick="showTab('feed')"><span>🏠</span>Home</button>
+    <button class="nav-btn" onclick="openMyProfile()"><span>👤</span>Me</button>
+    <button class="nav-btn" onclick="openAdmin()"><span>⚙️</span>Admin</button>
+  </div>
+
+  <div id="comments-modal" class="modal">
+    <div class="drawer">
+      <div class="drawer-header"><span id="comment-count-title">Comments</span><button class="close-btn" onclick="closeModal('comments-modal')">✕</button></div>
+      <div id="comments-list" class="scroll-list"></div>
+      <div class="input-row">
+        <input id="comment-input" placeholder="Add a comment..." onkeypress="if(event.key==='Enter') postComment()">
+        <button class="primary-btn" onclick="postComment()">Post</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="creator-modal" class="modal">
+    <div class="drawer" style="height: 86vh;">
+      <div class="drawer-header"><span id="creator-modal-title">Profile</span><button class="close-btn" onclick="closeModal('creator-modal')">✕</button></div>
+      <div class="profile-box" style="flex:0; padding: 12px 0;">
+        <img id="c-avatar" src="" alt="">
+        <h3 id="c-name"></h3>
+        <p id="c-bio" class="bio-text"></p>
+        <button id="c-follow-btn" class="primary-btn" onclick="toggleFollowFromModal()">Follow</button>
+      </div>
+      <div class="chat-banner">💬 Direct Message (Live AI Reply)</div>
+      <div id="chat-list" class="scroll-list"></div>
+      <div class="input-row">
+        <input id="chat-input" placeholder="Message creator..." onkeypress="if(event.key==='Enter') sendMessage()">
+        <button class="primary-btn" onclick="sendMessage()">Send</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="me-modal" class="modal">
+    <div class="drawer" style="height: 80vh;">
+      <div class="drawer-header"><span>My Account</span><button class="close-btn" onclick="closeModal('me-modal')">✕</button></div>
+      <div class="profile-box">
+        <img id="me-avatar" src="" alt="">
+        <h3 id="me-username">@guest</h3>
+        <div class="stats">
+          <div><div class="stat-num" id="me-following-count">0</div><div class="stat-lbl">Following</div></div>
+          <div><div class="stat-num" id="me-likes-count">0</div><div class="stat-lbl">Liked</div></div>
+        </div>
+        <div class="form-stack">
+          <input id="edit-username" placeholder="Enter your username">
+          <input id="edit-avatar" placeholder="Paste avatar image URL (optional)">
+          <button class="primary-btn" onclick="saveMyAccount()">Save Account</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="admin-modal" class="modal">
+    <div class="drawer" style="height: 90vh;">
+      <div class="drawer-header"><span>🔒 Owner Admin Panel</span><button class="close-btn" onclick="closeModal('admin-modal')">✕</button></div>
+      <div class="scroll-list" style="gap:12px;">
+        <h4>1. Add New HD Video</h4>
+        <input id="adm-vid-url" placeholder="Direct HD .mp4 Video Link (e.g. archive.org)">
+        <input id="adm-vid-cap" placeholder="Video Caption / Hashtags">
+        <select id="adm-vid-creator"></select>
+        <button class="primary-btn" onclick="adminAddVideo()">+ Publish Video</button>
+
+        <hr class="divider">
+        <h4>2. Create / Customize Bot Profile</h4>
+        <input id="adm-bot-name" placeholder="Creator Handle (e.g. @zara_vibes)">
+        <input id="adm-bot-avatar" placeholder="Profile Picture URL">
+        <input id="adm-bot-bio" placeholder="Profile Bio">
+        <textarea id="adm-bot-brain" rows="2" placeholder="Bot Brain Personality (e.g. You are a funny Nigerian tech girl who loves coding)"></textarea>
+        <button class="primary-btn" onclick="adminAddCreator()">+ Save Creator Bot</button>
+
+        <hr class="divider">
+        <h4>3. Adsterra Ad Code</h4>
+        <textarea id="adm-ad-code" rows="3" placeholder="Paste your Adsterra Banner / Social Bar HTML script here"></textarea>
+        <button class="primary-btn" onclick="adminSaveAds()">Save Ad Code</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
