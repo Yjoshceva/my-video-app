@@ -19,7 +19,7 @@ function quickFollow(cid) {
   if (user.following.includes(cid)) user.following = user.following.filter(id => id !== cid);
   else {
     user.following.push(cid);
-    pushUserNotif(`✦ You followed ${c.name}`);
+    firePhonePush(c.name, `${user.fullname} started following you`);
   }
   saveAll();
   renderFeed();
@@ -31,30 +31,30 @@ function openCreator(cid) {
   const c = creators[cid];
   const cVids = videos.filter(v => v.creatorId === cid);
   const isFol = user.following.includes(cid);
-  const layer = document.getElementById("modal-layer");
-  layer.innerHTML = `
-    <div class="drawer" style="height:90vh;">
-      <div class="drawer-head"><span>${c.name}</span><button class="close-btn" onclick="closeModal()">✕</button></div>
-      <div class="scroll-list" style="text-align:center;">
-        <div style="height:105px; border-radius:14px; background:linear-gradient(135deg,#f59e0b,#ec4899); background-image:${c.cover ? `url('${c.cover}')` : 'none'}; background-size:cover;"></div>
-        <img src="${c.avatar}" style="width:82px; height:82px; border-radius:50%; border:3px solid #f59e0b; margin:-40px auto 6px; object-fit:cover;">
-        <h3>${c.name}</h3>
-        <p style="font-size:13px; color:#cbd5e1; margin:4px 0 10px;">${c.bio}</p>
-        <div style="display:flex; justify-content:center; gap:24px; margin-bottom:12px;">
-          <div><strong>${c.followers || '24.1K'}</strong><div style="font-size:11px;color:#94a3b8;">Followers</div></div>
-          <div><strong>${c.likes || '180K'}</strong><div style="font-size:11px;color:#94a3b8;">Likes</div></div>
-          <div><strong>${cVids.length}</strong><div style="font-size:11px;color:#94a3b8;">Videos</div></div>
-        </div>
-        <div style="display:flex; justify-content:center; gap:10px; margin-bottom:12px;">
-          <button class="gold-btn" onclick="quickFollow('${cid}'); openCreator('${cid}')">${isFol ? 'Following ✓' : '+ Follow'}</button>
-          <button class="close-btn" style="padding:11px 18px; font-weight:800;" onclick="openChatRoom('${cid}')">💬 Message</button>
-        </div>
-        <div style="text-align:left; font-size:13px; font-weight:800; color:#fbbf24;">Videos by ${c.name}</div>
-        <div class="video-grid">${cVids.map(v => `<div class="grid-item" onclick="jumpToVideo('${v.id}')"><video src="${v.url}" preload="metadata" muted></video></div>`).join("")}</div>
+  const html = `
+    <div style="text-align:center; padding-bottom:16px;">
+      <div style="height:100px; border-radius:12px; background:linear-gradient(135deg,#27272a,#18181b); background-image:${c.cover ? `url('${c.cover}')` : 'none'}; background-size:cover;"></div>
+      <img src="${c.avatar}" style="width:84px; height:84px; border-radius:50%; border:3px solid #121215; margin:-42px auto 8px; object-fit:cover;">
+      <h3>${c.name} <span class="verified">✔</span></h3>
+      <p style="font-size:13px; color:#a1a1aa; margin:4px 0 12px;">${c.bio}</p>
+      <div style="display:flex; justify-content:center; gap:24px; margin-bottom:14px;">
+        <div><strong>${c.followers || '32.4K'}</strong><div style="font-size:11px;color:#71717a;">Followers</div></div>
+        <div><strong>${c.likes || '210K'}</strong><div style="font-size:11px;color:#71717a;">Likes</div></div>
+        <div><strong>${cVids.length}</strong><div style="font-size:11px;color:#71717a;">Videos</div></div>
       </div>
+      <div style="display:flex; justify-content:center; gap:10px; margin-bottom:14px;">
+        <button class="primary-btn" onclick="quickFollow('${cid}'); openCreator('${cid}')">${isFol ? 'Following' : 'Follow'}</button>
+        <button class="close-btn" style="padding:11px 18px; color:#fff;" onclick="openChatRoom('${cid}')">Message</button>
+      </div>
+      <div style="text-align:left; font-size:12px; font-weight:700; color:#a1a1aa; border-top:1px solid #1f1f23; padding-top:10px;">VIDEOS (${cVids.length})</div>
+      <div class="video-grid">${cVids.map(v => `<div class="grid-item" onclick="jumpToVideo('${v.id}')"><video src="${v.url}" preload="metadata" muted></video></div>`).join("")}</div>
     </div>
   `;
+  const layer = document.getElementById("modal-layer");
+  layer.innerHTML = `<div class="drawer" style="height:90vh;"><div class="drawer-head"><span>Profile</span><button class="close-btn" onclick="closeModal()">✕</button></div><div class="scroll-list">${html}</div></div>`;
   layer.classList.add("open");
+  const dPanel = document.getElementById("desktop-panel-body");
+  if (dPanel) dPanel.innerHTML = `<div style="overflow-y:auto; flex:1;">${html}</div>`;
 }
 
 function jumpToVideo(vidId) {
@@ -68,43 +68,47 @@ function openChatRoom(cid) {
   if (!requireAccount()) return;
   activeCreatorId = cid;
   const c = creators[cid];
-  if (!chats[cid] || !chats[cid].length) {
-    chats[cid] = [{ sender: "bot", text: `Hey ${user.fullname}! 💕 Thanks for messaging me. What's on your mind?` }];
-  }
+  // Only add this creator to user's Inbox once they actually open a chat with her!
+  if (!chats[cid]) chats[cid] = [];
+  saveAll();
+
+  const chatHTML = `
+    <div id="chat-feed" class="scroll-list" style="flex:1;">
+      ${chats[cid].length ? chats[cid].map(m => `<div class="msg ${m.sender}">${m.text}</div>`).join("") : `<p style="text-align:center; color:#71717a; font-size:12px; margin-top:20px;">Say hello to ${c.name} to start a private chat.</p>`}
+    </div>
+    <div class="input-row">
+      <input id="chat-msg-input" placeholder="Message ${c.name}..." onkeypress="if(event.key==='Enter') sendChatMsg()">
+      <button class="primary-btn" onclick="sendChatMsg()">Send</button>
+    </div>
+  `;
+
   const layer = document.getElementById("modal-layer");
   layer.innerHTML = `
     <div class="drawer" style="height:90vh;">
       <div class="drawer-head">
         <div style="display:flex; align-items:center; gap:10px;">
           <img src="${c.avatar}" style="width:36px; height:36px; border-radius:50%; object-fit:cover;">
-          <div><div>${c.name}</div><div style="font-size:11px; color:#22c55e;">● Online</div></div>
+          <div><div>${c.name}</div><div style="font-size:11px; color:#22c55e;">● Active now</div></div>
         </div>
         <button class="close-btn" onclick="closeModal()">✕</button>
       </div>
-      <div id="chat-feed" class="scroll-list">${chats[cid].map(m => `<div class="msg ${m.sender}">${m.text}</div>`).join("")}</div>
-      <div class="input-row">
-        <input id="chat-msg-input" placeholder="Type a message..." onkeypress="if(event.key==='Enter') sendChatMsg()">
-        <button class="gold-btn" onclick="sendChatMsg()">Send</button>
-      </div>
+      ${chatHTML}
     </div>
   `;
   layer.classList.add("open");
   const cf = document.getElementById("chat-feed");
-  cf.scrollTop = cf.scrollHeight;
+  if (cf) cf.scrollTop = cf.scrollHeight;
 }
 
-function offlineSmartBrain(msg, c) {
+function humanRealisticReply(msg, c) {
   const t = msg.toLowerCase();
-  const n = user.fullname || "love";
-  if (t.includes("hi") || t.includes("hello") || t.includes("hey")) return `Hey ${n}! 💕 So good to hear from you. How's your day going?`;
-  if (t.includes("where") || t.includes("from") || t.includes("live")) return `I'm around ${c.bio.includes("Abuja") ? "Abuja" : "Lagos"} ✨ Where are you texting me from?`;
-  if (t.includes("fine") || t.includes("pretty") || t.includes("beautiful") || t.includes("love")) return `Aww stop making me blush ${n} 😊💕 You're too sweet!`;
-  const pool = [
-    `Haha I love your vibe ${n} ✨ Tell me more about yourself!`,
-    `Really? That's so interesting 👀💕 Did you watch my latest video yet?`,
-    `You're super fun to chat with 😊 What are you up to right now?`
-  ];
-  return pool[Math.floor(Math.random() * pool.length)];
+  const n = user.fullname || "there";
+  if (/\b(hi|hello|hey|yo|sup|morning|evening)\b/.test(t)) return `Hey ${n}, glad you texted. How's your day going so far?`;
+  if (/\b(where|from|live|city|abuja|lagos)\b/.test(t)) return `I'm based in ${c.bio.includes("Abuja") ? "Abuja" : "Lagos"}. What city are you in?`;
+  if (/\b(fine|pretty|beautiful|gorgeous|cute|hot|love)\b/.test(t)) return `Thank you ${n}, that's really sweet of you. What caught your eye on my page?`;
+  if (/\b(number|whatsapp|meet|link|date)\b/.test(t)) return `Let's talk here first and get to know each other a bit. Tell me what you do.`;
+  if (t.includes("?")) return `Honestly it depends on my mood that day haha. What about you?`;
+  return `I get what you mean ${n}. Tell me more about what you've been up to lately.`;
 }
 
 async function sendChatMsg() {
@@ -117,106 +121,113 @@ async function sendChatMsg() {
   openChatRoom(activeCreatorId);
   trackEvent("MESSAGE", `To ${c.name}: "${text}"`, "chats.txt");
 
+  // Show Realistic Animated "Typing..." Bubble
+  const feedEl = document.getElementById("chat-feed");
+  if (feedEl) {
+    const typingEl = document.createElement("div");
+    typingEl.id = "typing-indicator";
+    typingEl.className = "typing-dots";
+    typingEl.innerHTML = "<span></span><span></span><span></span>";
+    feedEl.appendChild(typingEl);
+    feedEl.scrollTop = feedEl.scrollHeight;
+  }
+
   const history = chats[activeCreatorId].slice(-8).map(m => ({ role: m.sender === "me" ? "user" : "assistant", content: m.text }));
   let reply = "";
-  try {
-    const res = await fetch(aiChatEndpoint, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ model: "openai", messages: [{ role: "system", content: `${c.brain} User's name: ${user.fullname}. Reply in 1-2 short natural sentences.` }, ...history] })
-    });
-    const d = await res.json();
-    reply = d.choices?.[0]?.message?.content?.trim() || "";
-  } catch (e) {}
-  if (!reply) reply = offlineSmartBrain(text, c);
+  const fetchPromise = fetch(aiChatEndpoint, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      model: "openai",
+      messages: [
+        { role: "system", content: `${c.brain} You are texting ${user.fullname}. Never sound like a bot or assistant. Reply naturally in 1-2 short sentences.` },
+        ...history
+      ]
+    })
+  }).then(r => r.json()).then(d => d.choices?.[0]?.message?.content?.trim() || "").catch(() => "");
+
+  // Realistic 2.5 second human typing delay minimum
+  const delayPromise = new Promise(res => setTimeout(res, 2500));
+  const [aiText] = await Promise.all([fetchPromise, delayPromise]);
+  reply = aiText || humanRealisticReply(text, c);
 
   chats[activeCreatorId].push({ sender: "bot", text: reply });
   saveAll();
-  trackEvent("BOT_REPLY", `${c.name} replied to ${user.username}: "${reply}"`, "chats.txt");
-  pushUserNotif(`💬 New message from ${c.name}`);
+  trackEvent("BOT_REPLY", `${c.name} -> ${user.username}: "${reply}"`, "chats.txt");
+  firePhonePush(c.name, reply, c.avatar);
   if (document.getElementById("chat-feed")) openChatRoom(activeCreatorId);
 }
-function openNotifs() {
-  notifications.forEach(n => n.unread = false);
-  saveAll();
-  updateNotifDot();
-  const layer = document.getElementById("modal-layer");
-  layer.innerHTML = `
-    <div class="drawer" style="height:70vh;">
-      <div class="drawer-head"><span>🔔 Notifications</span><button class="close-btn" onclick="closeModal()">✕</button></div>
-      <div class="scroll-list">${notifications.map(n => `<div style="background:#1e1a33; padding:12px; border-radius:12px; font-size:13px;">${n.text}<div style="font-size:11px; color:#94a3b8; margin-top:4px;">${n.time}</div></div>`).join("")}</div>
-    </div>
-  `;
-  layer.classList.add("open");
-}
-
 function switchTab(tab) {
-  document.querySelectorAll(".dock-btn").forEach(b => b.classList.remove("active"));
+  document.querySelectorAll(".dock-btn, .side-link").forEach(b => b.classList.remove("active"));
   document.getElementById("inbox-view").classList.remove("open");
   document.getElementById("me-view").classList.remove("open");
 
-  if (tab === "home") document.getElementById("nav-home").classList.add("active");
+  if (tab === "home") {
+    document.getElementById("nav-home")?.classList.add("active");
+    document.getElementById("d-nav-home")?.classList.add("active");
+  }
   if (tab === "inbox") {
     if (!requireAccount()) return;
-    document.getElementById("nav-inbox").classList.add("active");
+    document.getElementById("nav-inbox")?.classList.add("active");
+    document.getElementById("d-nav-inbox")?.classList.add("active");
+    const activeIds = Object.keys(chats);
     const iv = document.getElementById("inbox-view");
-    iv.innerHTML = `<div style="padding:16px; font-weight:800; text-align:center; border-bottom:1px solid #222;">💬 Direct Messages</div><div style="padding:14px; display:flex; flex-direction:column; gap:10px;">` +
-      Object.values(creators).map(c => {
-        const last = chats[c.id]?.slice(-1)[0]?.text || "Tap to start chatting 💕";
-        return `<div onclick="openChatRoom('${c.id}')" style="display:flex; align-items:center; gap:12px; background:#141122; padding:12px; border-radius:14px; cursor:pointer;">
-          <img src="${c.avatar}" style="width:48px; height:48px; border-radius:50%; border:2px solid #f59e0b; object-fit:cover;">
-          <div style="flex:1; overflow:hidden;"><div style="font-weight:800;">${c.name}</div><div style="font-size:12px; color:#94a3b8; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${last}</div></div>
+    iv.innerHTML = `<div style="padding:16px; font-weight:700; text-align:center; border-bottom:1px solid #1f1f23;">Direct Messages</div><div style="padding:14px; display:flex; flex-direction:column; gap:10px;">` +
+      (activeIds.length ? activeIds.map(cid => {
+        const c = creators[cid];
+        if (!c) return "";
+        const last = chats[cid].slice(-1)[0]?.text || "Start conversation";
+        return `<div onclick="openChatRoom('${cid}')" style="display:flex; align-items:center; gap:12px; background:#121215; border:1px solid #1f1f23; padding:12px; border-radius:12px; cursor:pointer;">
+          <img src="${c.avatar}" style="width:48px; height:48px; border-radius:50%; object-fit:cover;">
+          <div style="flex:1; overflow:hidden;"><div style="font-weight:700;">${c.name}</div><div style="font-size:12px; color:#a1a1aa; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${last}</div></div>
         </div>`;
-      }).join("") + `</div>`;
+      }).join("") : `<p style="text-align:center; color:#71717a; font-size:13px; margin-top:40px;">No messages yet.<br>Tap any creator on the feed to send a message.</p>`) + `</div>`;
     iv.classList.add("open");
   }
   if (tab === "me") {
     if (!requireAccount()) return;
-    document.getElementById("nav-me").classList.add("active");
+    document.getElementById("nav-me")?.classList.add("active");
+    document.getElementById("d-nav-me")?.classList.add("active");
     const mv = document.getElementById("me-view");
-    mv.innerHTML = `<div style="padding:24px 16px; text-align:center;">
-      <img src="${user.avatar}" style="width:84px; height:84px; border-radius:50%; border:3px solid #f59e0b; object-fit:cover;">
-      <h3 style="margin-top:8px;">${user.fullname}</h3><p style="color:#94a3b8; font-size:13px;">${user.username}</p>
-      <div style="display:flex; justify-content:center; gap:24px; margin:16px 0;"><div><strong>${user.following.length}</strong><div style="font-size:11px;color:#94a3b8;">Following</div></div><div><strong>${user.liked.length}</strong><div style="font-size:11px;color:#94a3b8;">Liked</div></div></div>
+    mv.innerHTML = `<div style="padding:28px 16px; text-align:center;">
+      <img src="${user.avatar}" style="width:84px; height:84px; border-radius:50%; border:2px solid #27272a; object-fit:cover;">
+      <h3 style="margin-top:10px;">${user.fullname}</h3><p style="color:#71717a; font-size:13px;">${user.username}</p>
+      <div style="display:flex; justify-content:center; gap:28px; margin:16px 0;"><div><strong>${user.following.length}</strong><div style="font-size:11px;color:#71717a;">Following</div></div><div><strong>${user.liked.length}</strong><div style="font-size:11px;color:#71717a;">Liked</div></div></div>
       <div style="display:flex; flex-direction:column; gap:10px; max-width:300px; margin:0 auto;">
         <input id="upd-name" value="${user.fullname}" placeholder="Display Name">
-        <input id="upd-av" placeholder="New Avatar URL (optional)">
-        <button class="gold-btn" onclick="user.fullname=document.getElementById('upd-name').value||user.fullname; if(document.getElementById('upd-av').value) user.avatar=document.getElementById('upd-av').value; saveAll(); switchTab('me'); pushUserNotif('Profile updated!');">Save Profile</button>
+        <input id="upd-av" placeholder="New Photo URL (optional)">
+        <button class="primary-btn" onclick="user.fullname=document.getElementById('upd-name').value||user.fullname; if(document.getElementById('upd-av').value) user.avatar=document.getElementById('upd-av').value; saveAll(); switchTab('me'); pushUserNotif('Account updated.');">Save Changes</button>
       </div></div>`;
     mv.classList.add("open");
   }
 }
 
 function openOwnerStudio() {
-  if (prompt("Owner PIN:") !== "1234") return;
+  if (prompt("Owner Studio PIN:") !== "1234") return;
   const layer = document.getElementById("modal-layer");
   layer.innerHTML = `
     <div class="drawer" style="height:92vh;">
-      <div class="drawer-head"><span>🔒 Owner Studio & Live Stats</span><button class="close-btn" onclick="closeModal()">✕</button></div>
-      <div class="scroll-list" style="gap:12px;">
-        <div style="background:#1e1a33; padding:12px; border-radius:12px; font-size:12px;">
-          <strong>📊 Live Analytics:</strong> Views: ${analytics.views} | Signups: ${analytics.signups} | Likes: ${analytics.likes} | Chats: ${analytics.messages}
-          <div style="max-height:90px; overflow-y:auto; margin-top:6px; color:#cbd5e1; font-size:11px;">${analytics.logs.slice(0, 15).join("<br>") || "No activity logs yet."}</div>
+      <div class="drawer-head"><span>AURA Owner Automation Studio</span><button class="close-btn" onclick="closeModal()">✕</button></div>
+      <div class="scroll-list" style="gap:14px;">
+        <div style="background:#18181b; border:1px solid #27272a; padding:12px; border-radius:10px; font-size:12px;">
+          <strong>Live Stats:</strong> Creators: ${Object.keys(creators).length} | Videos: ${videos.length} | Views: ${analytics.views} | Signups: ${analytics.signups} | Chats: ${analytics.messages}
+          <div style="max-height:80px; overflow-y:auto; margin-top:6px; color:#a1a1aa; font-size:11px;">${analytics.logs.slice(0, 15).join("<br>") || "No activity yet."}</div>
         </div>
-        <h4>1. Publish New HD Video</h4>
-        <input id="adm-v-url" placeholder="Direct HD .mp4 Link">
-        <input id="adm-v-cap" placeholder="Caption & Hashtags">
-        <select id="adm-v-cid">${Object.values(creators).map(c => `<option value="${c.id}">${c.name}</option>`).join("")}</select>
-        <button class="gold-btn" onclick="const u=document.getElementById('adm-v-url').value.trim(); if(!u)return; videos.unshift({id:'v'+Date.now(),creatorId:document.getElementById('adm-v-cid').value,url:u,caption:document.getElementById('adm-v-cap').value,likes:1420,comments:[{user:'@zara_lux',text:'Love this 🔥💕'}]}); saveAll(); renderFeed(); alert('Video Published!');">Publish Video</button>
-        <h4>2. Add New Woman Creator</h4>
-        <input id="adm-c-name" placeholder="Handle (e.g. @chidinma_xo)">
-        <input id="adm-c-av" placeholder="Profile Photo URL">
-        <input id="adm-c-cov" placeholder="Cover Banner URL (optional)">
-        <input id="adm-c-bio" placeholder="Bio (e.g. 22 • Lekki 💕)">
-        <textarea id="adm-c-brain" rows="2" placeholder="Her AI Personality"></textarea>
-        <button class="gold-btn" onclick="const n=document.getElementById('adm-c-name').value.trim(); if(!n)return; const id='c'+Date.now(); creators[id]={id,name:n.startsWith('@')?n:'@'+n,avatar:document.getElementById('adm-c-av').value||(avatarBase+Date.now()),cover:document.getElementById('adm-c-cov').value,bio:document.getElementById('adm-c-bio').value||'Creator ✨',followers:'21.5K',likes:'160K',brain:document.getElementById('adm-c-brain').value||'Friendly playful female creator.'}; saveAll(); openOwnerStudio(); alert('Creator Added!');">Save Creator</button>
-        <h4>3. Adsterra Ads, Google Drive Cloud & Telegram Alerts</h4>
-        <textarea id="adm-ad-top" rows="2" placeholder="Adsterra Top Banner / Social Bar Script">${ownerConfig.adTop}</textarea>
-        <textarea id="adm-ad-nat" rows="2" placeholder="Adsterra Native Banner Script (Shows every 3 videos)">${ownerConfig.adNative}</textarea>
-        <input id="adm-drv" value="${ownerConfig.driveScriptUrl}" placeholder="Google Apps Script Web App URL (for Drive .txt files)">
-        <input id="adm-tg-tok" value="${ownerConfig.tgBotToken}" placeholder="Telegram Bot Token (for Private Alerts)">
+        <h4>1. Hands-Free Bulk Creator Generator (Up to 5,000)</h4>
+        <div style="display:flex; gap:8px;">
+          <input id="bulk-count" type="number" value="100" placeholder="Number of creators (e.g. 500 or 5000)">
+          <button class="primary-btn" onclick="const n=bulkGenerateCreators(document.getElementById('bulk-count').value); openOwnerStudio(); alert(n + ' realistic female creators generated!');">Auto-Create</button>
+        </div>
+        <h4>2. Bulk Video Import (Paste 1 Video URL per line)</h4>
+        <textarea id="bulk-vids" rows="3" placeholder="https://archive.org"></textarea>
+        <button class="primary-btn" onclick="const lines=document.getElementById('bulk-vids').value.split('\\n').map(x=>x.trim()).filter(Boolean); const cids=Object.keys(creators); lines.forEach((u,i)=>{ videos.unshift({id:'v'+Date.now()+i,creatorId:cids[i%cids.length],url:u,caption:'Exclusive drop #aura #trending',likes:1100+(i*137),comments:[{user:'@amaka.official',text:'Love this 🔥'}]}); }); saveAll(); renderFeed(); alert(lines.length + ' videos published & auto-assigned!');">Publish Bulk Videos</button>
+        <h4>3. Adsterra Ads, Google Drive Cloud & Telegram Live Alerts</h4>
+        <textarea id="adm-ad-top" rows="2" placeholder="Adsterra Social Bar / Top Banner Script">${ownerConfig.adTop}</textarea>
+        <textarea id="adm-ad-nat" rows="2" placeholder="Adsterra Native Banner Script (Every 3 videos)">${ownerConfig.adNative}</textarea>
+        <input id="adm-drv" value="${ownerConfig.driveScriptUrl}" placeholder="Google Apps Script URL (for Drive .txt files)">
+        <input id="adm-tg-tok" value="${ownerConfig.tgBotToken}" placeholder="Telegram Bot Token (Private Phone Alerts)">
         <input id="adm-tg-cid" value="${ownerConfig.tgChatId}" placeholder="Your Telegram Chat ID">
-        <button class="gold-btn" onclick="ownerConfig={adTop:document.getElementById('adm-ad-top').value,adNative:document.getElementById('adm-ad-nat').value,driveScriptUrl:document.getElementById('adm-drv').value.trim(),tgBotToken:document.getElementById('adm-tg-tok').value.trim(),tgChatId:document.getElementById('adm-tg-cid').value.trim()}; saveAll(); renderAds(); renderFeed(); alert('All Settings Saved!');">Save All Settings</button>
+        <button class="primary-btn" onclick="ownerConfig={adTop:document.getElementById('adm-ad-top').value,adNative:document.getElementById('adm-ad-nat').value,driveScriptUrl:document.getElementById('adm-drv').value.trim(),tgBotToken:document.getElementById('adm-tg-tok').value.trim(),tgChatId:document.getElementById('adm-tg-cid').value.trim()}; saveAll(); renderAds(); renderFeed(); alert('Automation & Ads Saved!');">Save Everything</button>
       </div>
     </div>
   `;
