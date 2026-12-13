@@ -3,34 +3,61 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>AURA • Exclusive Video</title>
+  <title>AURA • Private Video Network</title>
   <link rel="stylesheet" href="theme.css">
 </head>
 <body>
-<div id="app-shell">
-  <header id="top-bar">
-    <div id="ad-top-slot"></div>
-    <div class="header-row">
-      <div id="brand-logo" onclick="handleSecretTap()">AURA<span>✦</span></div>
-      <div class="header-pills">
-        <button id="notif-bell" onclick="openNotifs()">🔔<span id="notif-dot"></span></button>
-        <button id="data-saver-btn" onclick="toggleDataSaver()">⚡ Saver: OFF</button>
-      </div>
+<div id="layout-root">
+
+  <!-- Desktop Left Sidebar (Hidden on Mobile) -->
+  <aside id="desktop-sidebar">
+    <div class="brand-mark" onclick="handleSecretTap()">AURA<span>STUDIO</span></div>
+    <button class="side-link active" id="d-nav-home" onclick="switchTab('home')">Discover Feed</button>
+    <button class="side-link" id="d-nav-inbox" onclick="switchTab('inbox')">Direct Messages <span id="d-unread" class="badge"></span></button>
+    <button class="side-link" id="d-nav-me" onclick="switchTab('me')">My Account</button>
+    <div class="side-tools">
+      <button id="d-notif-btn" onclick="enableSystemNotifs()">Enable Push Alerts</button>
+      <button id="d-saver-btn" onclick="toggleDataSaver()">Data Saver: OFF</button>
     </div>
-  </header>
+    <div id="desktop-ad-box"></div>
+  </aside>
 
-  <div id="toast-box"></div>
-  <main id="feed"></main>
+  <!-- Main Center Stage -->
+  <div id="app-shell">
+    <header id="mobile-header">
+      <div id="ad-top-slot"></div>
+      <div class="m-bar">
+        <div class="brand-mark" onclick="handleSecretTap()">AURA</div>
+        <div class="m-pills">
+          <button id="m-notif-btn" onclick="enableSystemNotifs()">🔔<span id="notif-dot"></span></button>
+          <button id="data-saver-btn" onclick="toggleDataSaver()">Saver: OFF</button>
+        </div>
+      </div>
+    </header>
 
-  <nav class="bottom-dock">
-    <button class="dock-btn active" id="nav-home" onclick="switchTab('home')">✦ Discover</button>
-    <button class="dock-btn" id="nav-inbox" onclick="switchTab('inbox')">💬 Messages</button>
-    <button class="dock-btn" id="nav-me" onclick="switchTab('me')">👤 You</button>
-  </nav>
+    <div id="toast-box"></div>
+    <main id="feed"></main>
 
-  <div id="inbox-view" class="full-view"></div>
-  <div id="me-view" class="full-view"></div>
-  <div id="modal-layer" class="modal"></div>
+    <!-- Mobile Bottom Bar -->
+    <nav id="mobile-dock">
+      <button class="dock-btn active" id="nav-home" onclick="switchTab('home')">Discover</button>
+      <button class="dock-btn" id="nav-inbox" onclick="switchTab('inbox')">Messages <span id="m-unread" class="badge"></span></button>
+      <button class="dock-btn" id="nav-me" onclick="switchTab('me')">Account</button>
+    </nav>
+
+    <div id="inbox-view" class="full-view"></div>
+    <div id="me-view" class="full-view"></div>
+    <div id="modal-layer" class="modal"></div>
+  </div>
+
+  <!-- Desktop Right Live Panel (Shows Active Chat or Creator Info on PC) -->
+  <aside id="desktop-right-panel">
+    <div class="panel-title">Live Activity & Messages</div>
+    <div id="desktop-panel-body">
+      <p style="color:#71717a; font-size:13px;">Select any creator on the feed to view her profile or start a private conversation.</p>
+    </div>
+  </aside>
+
 </div>
 
 <script src="store.js"></script>
