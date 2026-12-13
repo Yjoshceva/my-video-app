@@ -18,10 +18,7 @@ function finishReg() {
 }
 function toggleDataSaver() { dataSaver = !dataSaver; saveAll(); document.getElementById("data-saver-btn").innerText = dataSaver ? "Saver: ON" : "Saver: OFF"; renderFeed(); }
 function togglePlayVideo(v) { const ic = v.parentElement.querySelector(".play-overlay"); if (v.paused) { v.play(); ic.classList.remove("show"); } else { v.pause(); ic.classList.add("show"); } }
-function injectAd(el, code) {
-  if (!el || !code) return; el.innerHTML = code;
-  el.querySelectorAll("script").forEach(o => { const n = document.createElement("script"); n.text = o.text; Array.from(o.attributes).forEach(a => n.setAttribute(a.name, a.value)); o.parentNode.replaceChild(n, o); });
-}
+function injectAd(el, code) { if (!el || !code) return; el.innerHTML = code; el.querySelectorAll("script").forEach(o => { const n = document.createElement("script"); n.text = o.text; Array.from(o.attributes).forEach(a => n.setAttribute(a.name, a.value)); o.parentNode.replaceChild(n, o); }); }
 function renderFeed() {
   const feed = document.getElementById("feed"); feed.innerHTML = "";
   const nativeAds = (ownerConfig.adNative || "").split("===").map(x => x.trim()).filter(Boolean);
