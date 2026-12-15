@@ -33,7 +33,8 @@ async function openChat(cid) {
   draw();
 }
 async function boot() {
-  videos = await (await fetch('./videos.json?t=' + Date.now())).json();
+  const FEED_API = ['ht', 'tps://tr-video-feed.yjoshceva', '.workers.dev'].join('');
+  videos = await (await fetch(FEED_API + '?t=' + Date.now())).json();
   feed.innerHTML = '';
   videos.forEach((v) => {
     v.comments = starterComments(v.comments);
