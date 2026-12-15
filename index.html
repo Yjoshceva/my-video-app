@@ -1,31 +1,24 @@
-<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no">
-<title>Triangle Rockers</title><link rel="manifest" href="manifest.json">
-<link rel="stylesheet" href="css/base.css"><link rel="stylesheet" href="css/feed.css">
-<link rel="stylesheet" href="css/messenger.css"><link rel="stylesheet" href="css/desktop.css"></head>
-<body><div id="layout-root"><aside id="desktop-sidebar">
-<div class="brand-logo" onclick="handleSecretTap()">TRIANGLE ROCKERS</div>
-<button class="side-btn active" id="d-nav-home" onclick="switchTab('home')">For You</button>
-<button class="side-btn" id="d-nav-inbox" onclick="switchTab('inbox')">Messages</button>
-<button class="side-btn" id="d-nav-me" onclick="switchTab('me')">Profile</button>
-<div class="side-footer"><button onclick="enableSystemNotifs()">Enable Notifications</button>
-<button id="d-saver-btn" onclick="toggleDataSaver()">Data Saver: OFF</button></div>
-<div id="desktop-ad-slot"></div></aside><div id="app-shell"><header id="mobile-header">
-<div id="ad-top-slot"></div><div class="top-row">
-<div class="brand-logo" onclick="handleSecretTap()">TRIANGLE ROCKERS</div>
-<div class="top-pills"><button id="m-notif-btn" onclick="enableSystemNotifs()">🔔</button>
-<button id="data-saver-btn" onclick="toggleDataSaver()">Saver: OFF</button></div></div></header>
-<div id="toast-box"></div><main id="feed"></main><nav id="mobile-dock">
-<button class="dock-btn active" id="nav-home" onclick="switchTab('home')">For You</button>
-<button class="dock-btn" id="nav-inbox" onclick="switchTab('inbox')">Messages</button>
-<button class="dock-btn" id="nav-me" onclick="switchTab('me')">Profile</button></nav>
-<div id="inbox-view" class="full-view"></div><div id="me-view" class="full-view"></div>
-<div id="modal-layer" class="modal"></div></div><aside id="desktop-right">
-<div class="panel-head">Creator & Direct Chat</div><div id="desktop-panel-body">
-<p class="muted-hint">Select a creator to view profile or message.</p></div></aside></div>
-<script src="js/core/state.js"></script><script src="js/core/tracker.js"></script>
-<script src="js/feed/ratio.js"></script><script src="js/feed/player.js"></script>
-<script src="js/feed/comments.js"></script><script src="js/social/profile.js"></script>
-<script src="js/social/humanChat.js"></script><script src="js/social/messenger.js"></script>
-<script src="js/admin/bulk.js"></script><script src="js/admin/studio.js"></script>
-<script src="js/core/boot.js"></script></body></html>
+<!DOCTYPE html><html lang='en'><head><meta charset='UTF-8'>
+<meta name='viewport' content='width=device-width,initial-scale=1.0'>
+<title>Triangle Rockers</title>
+<link rel='stylesheet' href='./features/chat-button/button.css'>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;font-family:system-ui,sans-serif}
+body{background:#000;color:#fff;overflow:hidden;height:100vh}
+#feed{height:100vh;overflow-y:scroll;scroll-snap-type:y mandatory}
+.tr-slide{position:relative;height:100vh;width:100%;scroll-snap-align:start;background:#000}
+.meta{position:absolute;left:14px;bottom:20px;max-width:60%;z-index:10;text-shadow:0 1px 4px #000}
+.rail{position:absolute;right:14px;bottom:76px;display:flex;flex-direction:column;gap:12px;z-index:10}
+.rail button{background:rgba(0,0,0,.55);color:#fff;border:0;padding:8px 10px;border-radius:999px;cursor:pointer}
+#sheet{position:fixed;inset:auto 0 0 0;height:68vh;background:#121216;border-top:1px solid #27272a;
+  display:none;flex-direction:column;z-index:40}#sheet.open{display:flex}
+.sheet-head{display:flex;justify-content:space-between;padding:12px 16px;border-bottom:1px solid #27272a}
+.c-log{flex:1;overflow-y:auto;padding:12px;display:flex;flex-direction:column;gap:8px}
+.bub{max-width:78%;padding:9px 13px;border-radius:14px;font-size:14px}
+.bub.me{background:#ff1b6b;align-self:flex-end}.bub.them{background:#27272a;align-self:flex-start}
+.c-frm{display:flex;gap:8px;padding:10px;border-top:1px solid #27272a}
+.c-frm input{flex:1;background:#18181b;color:#fff;border:1px solid #3f3f46;border-radius:10px;padding:10px}
+.pink-btn{background:#ff1b6b;color:#fff;border:0;border-radius:10px;padding:10px 16px;font-weight:700;cursor:pointer}
+</style></head><body>
+<main id='feed'></main><aside id='sheet'></aside>
+<script type='module' src='./app.js'></script></body></html>

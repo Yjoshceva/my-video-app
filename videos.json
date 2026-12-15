@@ -1,0 +1,36 @@
+[
+  {
+    "id": "v1",
+    "creatorId": "c1",
+    "file": "vid1.mp4",
+    "caption": "late night drive in LA",
+    "likes": 412,
+    "comments": [
+      {
+        "user": "@maya.r",
+        "text": "the lighting in this is unreal"
+      },
+      {
+        "user": "@troy_k",
+        "text": "need this playlist asap"
+      }
+    ]
+  },
+  {
+    "id": "v2",
+    "creatorId": "c2",
+    "file": "vid2.mp4",
+    "caption": "rainy evening in London",
+    "likes": 318,
+    "comments": [
+      {
+        "user": "@claire.b",
+        "text": "so calm honestly"
+      },
+      {
+        "user": "@noah_ldn",
+        "text": "best clip on here"
+      }
+    ]
+  }
+]
